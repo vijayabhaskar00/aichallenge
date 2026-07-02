@@ -1,0 +1,114 @@
+# Redrob Hackathon — Submission Metadata
+# See ranker/spec/submission_metadata_template.yaml for the blank template
+# and ranker/spec/submission_spec.md Section 10 for field definitions.
+#
+# TODO (only you can fill these — search for "TODO" below):
+#   - team_name, primary_contact, team_members
+#   - sandbox_link (a hosted environment — see submission_spec.md Section 10.5)
+
+# ============================================================================
+# Team identity
+# ============================================================================
+team_name: "TODO"  # Used in leaderboard and announcements
+
+primary_contact:
+  name: "TODO"
+  email: "vijayabhaskar.stumagz@gmail.com"
+  phone: "TODO"  # e.g. +91-XXXXXXXXXX — used for top-50 / top-10 outreach
+
+team_members:
+  - name: "TODO"
+    email: "vijayabhaskar.stumagz@gmail.com"
+    role: "TODO"  # e.g. "Team Lead", "ML Engineer"
+
+# ============================================================================
+# Code and reproducibility
+# ============================================================================
+github_repo: "https://github.com/vijayabhaskar00/aichallenge"
+
+sandbox_link: "TODO"
+# Required. A working hosted environment where the ranker can be run on a small
+# candidate sample (<=100 candidates). See ranker/spec/submission_spec.md
+# Section 10.5. ranker/rank.py works unmodified on any small JSONL sample —
+# e.g. ranker/data/sample_candidates.jsonl (the 50-candidate reference set) —
+# so a HuggingFace Space / Streamlit Cloud app wrapping `python rank.py
+# --candidates <uploaded_sample> --out submission.csv` satisfies this
+# directly once deployed.
+
+reproduce_command: "cd ranker && python rank.py --candidates ./data/candidates.jsonl.gz --out ./submission.csv"
+# Runs end-to-end in ~60-90s on a 4-core / 16GB CPU-only Linux machine with
+# no network access and no third-party dependencies (stdlib only). The full
+# 100K-candidate pool is committed to the repo, gzipped, at
+# ranker/data/candidates.jsonl.gz (~54MB — the uncompressed ~465MB file
+# exceeds GitHub's 100MB file limit). rank.py reads .jsonl.gz natively; a
+# plain .jsonl path also works if you'd rather point at an uncompressed copy.
+
+# ============================================================================
+# Compute environment
+# ============================================================================
+compute:
+  platform: "Linux container (Claude Code remote execution environment)"
+  cpu_cores: 4
+  ram_gb: 16
+  python_version: "3.11.15"
+  os: "Ubuntu 24.04.4 LTS"
+  uses_gpu_for_inference: false
+  has_network_during_ranking: false
+  pre_computation_required: false
+  pre_computation_time_minutes: 0
+
+# ============================================================================
+# AI tools declaration
+# ============================================================================
+ai_tools_used:
+  - "Claude"
+
+ai_usage_summary: |
+  Claude (Claude Code) was used as the primary engineering tool for this
+  submission: reading and structuring the JD/spec documents into the
+  scoring rules in ranker/jd_requirements.py, designing and implementing the
+  feature-extraction, honeypot-detection, scoring, and reasoning-generation
+  modules, iteratively testing against the sample and full candidate pools,
+  and fixing precision issues found during testing (e.g. generic keywords
+  like "Elasticsearch"/"Kafka" over-crediting non-ML candidates, and
+  aspirational language like "looking to learn X" being mistaken for
+  evidence of experience). No candidate data was sent to any hosted LLM API
+  — the ranking pipeline itself makes no network calls at all.
+
+# ============================================================================
+# Approach summary (optional but recommended)
+# ============================================================================
+methodology_summary: |
+  Rule-based, no-ML, no-network ranker over five weighted components:
+  skill match (required groups — embeddings/retrieval, vector DB/hybrid
+  search, eval frameworks, Python — each with an endorsement-and-duration
+  trust multiplier so a bare skill tag scores lower than one backed by
+  months of tracked use), title+career fit, experience-band fit, location
+  fit (Pune/Noida preferred per the JD), and light education relevance.
+  These combine additively, then two multiplicative modifiers apply: a
+  disqualifier penalty (title mismatch, pure-research-no-production,
+  all-consulting career, no recent coding, CV/speech-only, closed-source-
+  only, recent-LangChain-wrapper-only, title-chasing — each traced directly
+  to the JD's explicit "do not want" list) and a behavioral-availability
+  modifier from the redrob_signals (recency, recruiter response rate,
+  open-to-work, interview completion). The title component is the decisive
+  gate against the keyword-stuffer trap: a candidate with every AI keyword
+  but a "Marketing Manager" title cannot out-rank a genuine fit. A separate
+  honeypot detector flags internally-inconsistent profiles (experience math
+  that doesn't add up, "expert" skills with near-zero tracked duration,
+  overlapping jobs, broken education timelines) and forces them near-zero
+  regardless of skill match. Reasoning strings are template-assembled from
+  the same computed facts (matched skill groups, experience, location,
+  triggered disqualifiers) — never LLM-generated at ranking time — so every
+  claim is traceable to a real field. Runtime: ~60-90s for 100K candidates
+  on 4 CPU cores, well under the 5-minute budget.
+
+# ============================================================================
+# Declarations
+# ============================================================================
+declarations:
+  read_submission_spec: true
+  code_is_original_work: true
+  no_collusion: true
+  honeypot_check_done: true
+  reproduction_tested: true

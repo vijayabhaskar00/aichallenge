@@ -1,0 +1,20 @@
+# Python
+backend/venv/
+__pycache__/
+*.pyc
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Editor / OS
+.DS_Store
+*.log
+
+# Ranker — the uncompressed 100K-candidate pool is ~465MB (over GitHub's
+# 100MB file limit), so only the gzipped version (~54MB) is committed at
+# ranker/data/candidates.jsonl.gz. rank.py reads .jsonl.gz natively.
+ranker/data/*.jsonl
+!ranker/data/sample_candidates.jsonl
+ranker/venv/
+*.egg-info/
